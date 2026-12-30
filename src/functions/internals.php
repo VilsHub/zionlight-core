@@ -45,19 +45,13 @@ function addEnv($key, $value){
 function setupEnvironment($environment, &$app){
     
     //Setup Error display
-    switch ($environment)
-	{
-		case 'development':
-			include($app->config->miscFiles->phpini_development);
-			break;
-		case 'testing':
-			include($app->config->miscFiles->phpini_testing);
-			break;
-		case 'production':
-			include($app->config->miscFiles->phpini_production);
-			break;
-	}
-
+    if (!in_array($environment, ["development", "testing", "production"], true)) return;
+    $file = $app->config->miscFiles->{"phpini_{$environment}"};
+    if (!is_file($file)){ //as when app/misc was deleted and the config still names it. Running without the settings could show errors to visitors
+        error_log("The PHP settings {$file} of miscFiles in config/app.php do not exist, those of the framework are used");
+        $file = dirname(__DIR__, 2)."/misc/php-ini/{$environment}.php";
+    }
+    include($file);
 }
 
 function setupDBConnection(&$app, $target){
@@ -178,8 +172,8 @@ function getAppEnv($key){
 
 }
 
-function getProtectedPropertyValue(&$obj, $property){
-    if ($obj != null){
+function getProtectedPropertyValue($obj, $property){
+    if (is_object($obj)){
         $reflection =  new ReflectionClass($obj);
         $property = $reflection->getProperty($property);
         $property->setAccessible(true);
@@ -190,7 +184,7 @@ function getProtectedPropertyValue(&$obj, $property){
     
 }
 
-function getErrorMessage(&$errorObj, $errorNumber=null){
+function getErrorMessage($errorObj, $errorNumber=null){
     $errMessage     = getProtectedPropertyValue($errorObj, "message");
     $errFile        = getProtectedPropertyValue($errorObj, "file");
     $lineNo         = getProtectedPropertyValue($errorObj, "line");

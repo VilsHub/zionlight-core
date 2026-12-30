@@ -29,9 +29,11 @@ class TestServer
                 });
             }
 
+            require_once(__DIR__."/../functions/replaceable.php");
             $config = require(self::root()."/config/app.php");
             prepareConfig($config);
             setupTesting($config);
+            ErrorHandler::$json = !isWebProject($config);
             $app = self::$app = new App(new Loader, null, $config);
             $app->boot(new FileSystem($config->envFile));
         }

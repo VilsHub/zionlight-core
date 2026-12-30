@@ -22,6 +22,10 @@
       "src/testing/",
       "src/traits/"
     ],
+    "exclude-from-classmap": [
+      "src/core/Console.php",
+      "src/helpers/CLIColors.php"
+    ],
     "files": [
       "src/functions/project.php",
       "src/functions/navigator.php",

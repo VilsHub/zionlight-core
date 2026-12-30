@@ -7,6 +7,8 @@ use vilshub\helpers\TextProcessor;
 use vilshub\validator\Validator;
 use vilshub\dbant\DBAnt;
 
+require_once(__DIR__."/../helpers/CLIColors.php"); //not in the class list, as Console
+
 class App extends CLIColors{
     public $loader, $config, $router, $db;
 
@@ -175,7 +177,7 @@ class App extends CLIColors{
         ];
     }
 
-    public function getErrorMessage(&$errorObj, $errorNumber=null){
+    public function getErrorMessage($errorObj, $errorNumber=null){
 
         $errMessage     = getProtectedPropertyValue($errorObj, "message");
         $errFile        = getProtectedPropertyValue($errorObj, "file");

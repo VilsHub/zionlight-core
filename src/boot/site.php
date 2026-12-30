@@ -5,11 +5,13 @@
 use vilshub\http\Request;
 use vilshub\router\Router;
 
+require_once(__DIR__."/../functions/replaceable.php");
+
 $root = appRoot();
 
 //A project without http/routes/pages.php is an API, and answers everything in JSON
 ErrorHandler::listenForErrors();
-ErrorHandler::$json = !is_file("{$root}/http/routes/pages.php") || Request::isFor("api", "api", 1); //for an error in the files below, set again once they are loaded
+ErrorHandler::$json = !is_file("{$root}/http/routes/pages.php") || Request::isFor("api", "api", 1); //for an error while config/app.php loads, which can name another pages file. Set again after it
 
 //Load config files
 $config = require_once("{$root}/config/app.php");

@@ -1,3 +1,15 @@
+# Version 1.0.1
+
+## Fixed
+- `DB_SSL = true` ended every database connection with a PHP error. This was so in earlier versions of both frameworks too
+- A project with a function of its own named `t()`, `dd()` or `dump()`, or a class named `Console` or `CLIColors`, did not start
+- In an API, `ErrorHandler::respond()` and `httpTerminate()` answered with a page, not JSON, in a command, a job or a test
+- A `miscFiles` entry for PHP settings that no longer exist put a warning in every response. The settings of the framework are used, and the log says so
+- An API in a folder with `/templates/` in its path got the templates of a site
+
+## Changed
+- The `create:` commands refuse a name that belongs to a class of the framework or of PHP
+
 # Version 1.0.0
 
 The framework's own files, until now copied into every project, as one package for both frameworks. It is the code of Zion Light Web 2.1.0 and Zion Light API Server 1.2.0.

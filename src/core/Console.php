@@ -1,4 +1,6 @@
 <?php
+require_once(__DIR__."/../helpers/CLIColors.php"); //not in the class list, so that a project may have one of its own
+
 class Console extends CLIColors{
     use Commands, OwnCommands, JobCommands, TaskCommands, MoreCommands, Testing, Schema, Database, Data;
     public $app, $configs, $dbInfo, $fileSystem, $argc, $argv;
@@ -465,7 +467,15 @@ class Console extends CLIColors{
     private function readAnswer($prompt){
         return strtolower($this->readLine($prompt));
     }
+    private function refuseTakenName($fileName){ //two classes with one name: Composer loads the one of the project, and the framework breaks
+        $class = basename($fileName, ".php");
+        if (substr($fileName, -4) !== ".php" || is_file($fileName) || strpos($fileName, "/app/lib/") === false) return;
+        if (!class_exists($class) && !trait_exists($class) && !interface_exists($class)) return;
+        $file = (new ReflectionClass($class))->getFileName();
+        if ($file === false || strpos($file, dirname(__DIR__).DIRECTORY_SEPARATOR) === 0) $this->error(["The name ", $class, " belongs to a class of the framework or of PHP, please choose another"]);
+    }
     private function executeWrite($fileName, $content){
+        $this->refuseTakenName($fileName);
         $fileHandler = fopen($fileName, "w");
         if (fwrite($fileHandler, $content) > 0){
             return true;
@@ -917,7 +927,7 @@ class Console extends CLIColors{
         }
 
         $file           = $dir.$templateName.".zlt";
-        $forApi         = str_replace("/templates/", "/templates/api/", $dir).$templateName.".zlt";
+        $forApi         = dirname(__DIR__, 2)."/templates/api/".substr($dir, strlen(dirname(__DIR__, 2)."/templates/")).$templateName.".zlt";
         if(!isWebProject($this->configs) && is_file($forApi)) $file = $forApi;
         $fileHandler    = fopen($file, "r");
         $replace        = count($placeholderProp) > 0;
