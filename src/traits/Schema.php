@@ -20,35 +20,6 @@ trait Schema {
             "tableName" => $data["tableName"]
         ];
     }
-    private function readDumpContent($schemaFile){
-        $fileHandler = fopen($schemaFile, "r");
-        $content = "";
-        $tableName = "";
-        $setTableName = false;
-        while(!feof($fileHandler)){
-            $line = fgets($fileHandler);
-            $comment = strpos($line, "--") > -1 ?$line[0].$line[1]:null;
-
-            if($comment == "--"){
-                if(!$setTableName){
-                    if(strpos($line, "Table Name") > -1){//located file name
-                        $tableName = trim(explode(":", $line)[1]);
-                        $setTableName = true;
-                    }
-                }else{
-                    continue;
-                }
-            }            
-            $content .= $line;   
-        }
-        
-        fclose($fileHandler);
-
-        return [
-            "tableName" => $tableName,
-            "schema"    => $content
-        ];
-    }
     private function readSchemaContent($file){
         $fileHandler = fopen($file, "r");
         $content = "";
@@ -295,7 +266,7 @@ trait Schema {
         }
     }
     private function getSchemaFiles(){
-        $schemas = array_slice(scandir($this->configs->schemaDir), 2);
+        $schemas = array_values(array_filter(is_dir($this->configs->schemaDir) ? scandir($this->configs->schemaDir) : [], fn($file) => substr($file, -4) == ".sql" && is_file($this->configs->schemaDir."/".$file)));
         $trackedFiles = $this->trackedFiles();
         return [
             "schemaFiles" => $schemas,

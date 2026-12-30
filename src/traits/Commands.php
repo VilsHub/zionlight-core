@@ -666,19 +666,23 @@ trait Commands {
                 
                 //Begin importing
 
+                $failed = false;
                 foreach ($parsedFiles as $parsedFile) {
                     $importData = $this->importData($parsedFile);
+                    if(in_array($importData["code"], ["c1", "c2", "c3"])) $failed = true;
 
                     if($importData["code"] == "c0"){//imported
                         $this->success([$importData["totalInserted"]." ".pluralizer("record", "s:-1", $importData["totalInserted"])." ".pluralizer("has", "have", $importData["totalInserted"])." been imported succefully to the table: ","","'".$importData["tableName"]."'"], false);
                     }else if($importData["code"] == "c1") {//no table found
                         $this->error(["The table ", $importData["tableName"], " does not exist"], false);
                     }else if($importData["code"] == "c2"){
-                        $this->error(["Error occured during data importation","",""], false);
+                        $this->error(["The data was not imported: ", $importData["message"], ""], false);
+                        if($importData["backup"] !== null) $this->warning(["The rows of before are saved. Put them back with: ", "php zlight import:data ".$importData["backup"], ""], false);
                     }else if($importData["code"] == "c3"){
                         $this->error(["Table for the data file '$parsedFile' is not tracked. Run the command: ","php zlight build:schema tableName",""], false);
                     }
                 }
+                if($failed) exit(1);
 
             break;
         }

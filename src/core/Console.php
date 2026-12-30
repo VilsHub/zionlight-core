@@ -474,14 +474,22 @@ class Console extends CLIColors{
         $file = (new ReflectionClass($class))->getFileName();
         if ($file === false || strpos($file, dirname(__DIR__).DIRECTORY_SEPARATOR) === 0) $this->error(["The name ", $class, " belongs to a class of the framework or of PHP, please choose another"]);
     }
+    private function openToWrite($fileName){ //makes the folder too, git does not keep an empty one
+        error_clear_last();
+        if (!is_dir(dirname($fileName))) @mkdir(dirname($fileName), 0777, true);
+        $handle = error_get_last() === null ? @fopen($fileName, "w") : false;
+        if ($handle === false) $this->error(["The file ", $fileName, " cannot be written. ".(error_get_last()["message"] ?? "")]);
+        return $handle;
+    }
+    private function writeAll($handle, $fileName, $content){
+        error_clear_last();
+        if (@fwrite($handle, $content) !== strlen($content)) $this->error(["The file ", $fileName, " could not be written to its end. ".(error_get_last()["message"] ?? "")]);
+    }
     private function executeWrite($fileName, $content){
         $this->refuseTakenName($fileName);
-        $fileHandler = fopen($fileName, "w");
-        if (fwrite($fileHandler, $content) > 0){
-            return true;
-        }else{
-            return false;
-        };
+        $handle = $this->openToWrite($fileName);
+        $this->writeAll($handle, $fileName, $content);
+        return fclose($handle);
     }
     private function refreshAutoload(){
         exec("composer dump-autoload -o -q 2>&1", $output, $exitCode);
